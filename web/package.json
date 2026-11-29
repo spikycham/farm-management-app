@@ -1,0 +1,21 @@
+{
+    "name": "web",
+    "private": true,
+    "type": "module",
+    "version": "0.0.0",
+    "scripts": {
+        "dev:csl": "pnpm --filter @web/console dev",
+        "dev:usr": "pnpm --filter @web/user dev",
+        "build:csl": "pnpm --filter @web/console build",
+        "build:usr": "pnpm --filter @web/user build",
+        "lint": "eslint ."
+    },
+    "devDependencies": {
+        "@eslint/js": "catalog:",
+        "eslint": "catalog:",
+        "eslint-plugin-react-hooks": "catalog:",
+        "eslint-plugin-react-refresh": "catalog:",
+        "globals": "catalog:",
+        "typescript-eslint": "catalog:"
+    }
+}
