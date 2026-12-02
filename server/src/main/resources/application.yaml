@@ -1,3 +1,7 @@
 spring:
-  application:
-    name: server
+    application:
+        name: server
+    datasource:
+        url: jdbc:postgresql://localhost:5432/farm
+        username: cham
+        password: ""
