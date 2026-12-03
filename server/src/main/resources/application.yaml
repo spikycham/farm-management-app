@@ -5,3 +5,5 @@ spring:
         url: jdbc:postgresql://localhost:5432/farm
         username: cham
         password: ""
+    main:
+        banner-mode: OFF
