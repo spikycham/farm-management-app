@@ -16,3 +16,5 @@ spring:
         baseline-on-migrate: true
         validate-on-migrate: true
         # clean-disabled: false # set to true in production
+    jackson:
+        property-naming-strategy: SNAKE_CASE
