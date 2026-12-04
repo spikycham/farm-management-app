@@ -1,8 +1,8 @@
 package com.example.server.organization;
 
+import java.time.Instant;
 import java.util.List;
 
-import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
@@ -12,10 +12,10 @@ import com.example.server.organization.model.Organization;
 
 @Mapper
 public interface OrganizationRepository {
-  @Select("SELECT id, name, location, created_at FROM organizations WHERE id = #{id}")
+  @Select("SELECT id, name, location, created_at FROM organizations WHERE id = #{id} AND deleted_at IS NULL")
   Organization selectById(String id);
 
-  @Select("SELECT id, name, location, created_at FROM organizations;")
+  @Select("SELECT id, name, location, created_at FROM organizations WHERE deleted_at IS NULL")
   List<Organization> selectAll();
 
   @Insert("INSERT INTO organizations (id, name, location) VALUES (#{id}, #{name}, #{location})")
@@ -33,6 +33,6 @@ public interface OrganizationRepository {
       """)
   int update(String id, String name, String location);
 
-  @Delete("DELETE FROM organizations WHERE id = #{id}")
-  int delete(String id);
+  @Update("UPDATE organizations SET deleted_at = #{deletedAt} WHERE id = #{id}")
+  int delete(String id, Instant deletedAt);
 }

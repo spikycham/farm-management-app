@@ -1,5 +1,6 @@
 package com.example.server.organization;
 
+import java.time.Instant;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -36,6 +37,6 @@ public class OrganizationService {
   }
 
   public void deleteItem(RequestDeleteOrganization req) {
-    repo.delete(req.id());
+    repo.delete(req.id(), Instant.now());
   }
 }
