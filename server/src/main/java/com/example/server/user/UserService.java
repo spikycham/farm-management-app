@@ -7,7 +7,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.server.user.model.User;
-import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestUpdateUser;
 import com.example.server.user.model.dto.ResponseUser;
@@ -24,7 +23,7 @@ public class UserService {
   }
 
   // TODO: the role handler
-  public ResponseUser create(RequestCreateUser req) {
+  public ResponseUser create(RequestCreateUser req)  {
     var uid = RandomId.get16();
     var newUser = new User(
         uid,
@@ -34,7 +33,8 @@ public class UserService {
         req.name(),
         req.role(),
         null, null);
-    repo.insert(newUser);
+    int res = repo.insert(newUser);
+    if (res == 0) return null;
 
     return repo.selectById(uid);
   }
@@ -53,7 +53,8 @@ public class UserService {
     });
     if (hasVal) {
       var user = new User(req.id(), req.organizationId(), req.email(), req.password(), req.name(), req.role(), null, null);
-      repo.updateById(user);
+      int res = repo.updateById(user);
+      if (res == 0) return null;
     }
     return repo.selectById(req.id());
   }

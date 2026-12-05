@@ -1,1 +1,2 @@
-ALTER TABLE users ADD CONSTRAINT user_email_constraint UNIQUE (email);
+ALTER TABLE users DROP CONSTRAINT users_email_key;
+CREATE UNIQUE INDEX idx_users_email_unique ON users(email) WHERE deleted_at IS NULL;

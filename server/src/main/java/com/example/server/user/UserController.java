@@ -33,7 +33,9 @@ public class UserController {
 
   @PostMapping
   public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser req) {
-    return ResponseEntity.created(null).body(serv.create(req));
+    var resp = serv.create(req);
+    if (resp == null) return ResponseEntity.status(409).build();
+    return ResponseEntity.created(null).body(resp);
   }
 
   @GetMapping("/me")
@@ -58,7 +60,9 @@ public class UserController {
 
   @PatchMapping
   public ResponseEntity<ResponseUser> patch(@Valid @RequestBody RequestUpdateUser req) {
-    return ResponseEntity.ok(serv.update(req));
+    var resp = serv.update(req);
+    if (resp == null) return ResponseEntity.notFound().build();
+    return ResponseEntity.ok(resp);
   }
 
   @DeleteMapping

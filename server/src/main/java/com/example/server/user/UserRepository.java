@@ -22,6 +22,7 @@ public interface UserRepository {
     WHERE EXISTS (
       SELECT 1 FROM organizations WHERE id = #{organizationId}
     )
+    ON CONFLICT (email) WHERE deleted_at IS NULL DO NOTHING
     </script>
   """)
   int insert(User u);
@@ -42,11 +43,11 @@ public interface UserRepository {
       <if test="name != null">name = #{name},</if>
       <if test="role != null">role = #{role}::user_role</if>
     </set>
-    WHERE id = #{id}
+    WHERE id = #{id} AND deleted_at IS NULL
     </script>
   """)
   int updateById(User user);
 
-  @Update("UPDATE users SET deleted_at = NOW() WHERE id = #{id}")
+  @Update("UPDATE users SET deleted_at = NOW() WHERE id = #{id} AND deleted_at IS NULL")
   int deleteById(String id);
 }
