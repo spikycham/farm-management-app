@@ -1,6 +1,5 @@
 package com.example.server.organization;
 
-import java.time.Instant;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -24,19 +23,19 @@ public class OrganizationService {
   }
 
   public Organization createItem(RequestCreateOrganization req) {
-    String id = RandomId.get(16);
+    String id = RandomId.get16();
     repo.insert(id, req.name(), req.location());
     return repo.selectById(id);
   }
 
   public Organization updateItem(RequestUpdateOrganization req) {
     if (req.name() != null || req.location() != null) {
-      repo.update(req.id(), req.name(), req.location());
+      repo.updateById(req.id(), req.name(), req.location());
     }
     return repo.selectById(req.id());
   }
 
   public void deleteItem(RequestDeleteOrganization req) {
-    repo.delete(req.id(), Instant.now());
+    repo.deleteById(req.id());
   }
 }

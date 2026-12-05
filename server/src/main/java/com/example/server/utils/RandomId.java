@@ -15,4 +15,8 @@ public class RandomId {
         }
         return res;
     }
+
+    static public String get16() {
+        return get(16);
+    }
 }

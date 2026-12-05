@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.example.server.organization.model.Organization;
 import com.example.server.organization.model.dto.RequestCreateOrganization;
@@ -30,24 +29,23 @@ public class OrganizationController {
   }
 
   @GetMapping("/list")
-  @ResponseBody
-  public List<Organization> getList() {
+  public ResponseEntity<List<Organization>> getList() {
     // TODO: including the number of farms, farmers.
-    return serv.readList();
+    return ResponseEntity.ok(serv.readList());
   }
 
   @PostMapping
   public ResponseEntity<ResponseOrganization> postItem(@Valid @RequestBody RequestCreateOrganization req) {
-    Organization org = serv.createItem(req);
-    ResponseOrganization res = new ResponseOrganization(org.getId(), org.getName(), org.getLocation(),
+    var org = serv.createItem(req);
+    var res = new ResponseOrganization(org.getId(), org.getName(), org.getLocation(),
         org.getCreatedAt());
     return ResponseEntity.created(null).body(res);
   }
 
   @PatchMapping
   public ResponseEntity<ResponseOrganization> patchItem(@Valid @RequestBody RequestUpdateOrganization req) {
-    Organization org = serv.updateItem(req);
-    ResponseOrganization res = new ResponseOrganization(org.getId(), org.getName(), org.getLocation(),
+    var org = serv.updateItem(req);
+    var res = new ResponseOrganization(org.getId(), org.getName(), org.getLocation(),
         org.getCreatedAt());
     return ResponseEntity.ok(res);
   }

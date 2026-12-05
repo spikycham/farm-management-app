@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 public class RandomIdTest {
   @Test
   void get16LengthId() {
-    var id = RandomId.get(16);
+    var id = RandomId.get16();
 
     assertTrue(id.length() == 16);
     for (int i = 0; i < id.length(); i++) {

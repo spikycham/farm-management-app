@@ -1,6 +1,5 @@
 package com.example.server.organization;
 
-import java.time.Instant;
 import java.util.List;
 
 import org.apache.ibatis.annotations.Insert;
@@ -27,12 +26,12 @@ public interface OrganizationRepository {
       <set>
         <if test="name != null">name = #{name},</if>
         <if test="location != null">location = #{location}</if>
-      WHERE id = #{id}
       </set>
+      WHERE id = #{id}
       </script>
       """)
-  int update(String id, String name, String location);
+  int updateById(String id, String name, String location);
 
-  @Update("UPDATE organizations SET deleted_at = #{deletedAt} WHERE id = #{id}")
-  int delete(String id, Instant deletedAt);
+  @Update("UPDATE organizations SET deleted_at = NOW() WHERE id = #{id}")
+  int deleteById(String id);
 }

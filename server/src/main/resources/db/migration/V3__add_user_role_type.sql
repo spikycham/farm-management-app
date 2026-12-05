@@ -1,8 +1,8 @@
 CREATE TYPE user_role AS ENUM (
-    'Root',
-    'Admin',
-    'Collector',
-    'User'
+    'ROOT',
+    'ADMIN',
+    'COLLECTOR',
+    'USER'
 );
 
 ALTER TABLE users ALTER COLUMN role DROP DEFAULT;

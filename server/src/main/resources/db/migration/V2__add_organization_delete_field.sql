@@ -1,1 +1,1 @@
-ALTER TABLE organizations ADD COLUMN deleted_at TIMESTAMPTZ;
+ALTER TABLE organizations ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ;
