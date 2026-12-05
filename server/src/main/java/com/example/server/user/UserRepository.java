@@ -36,7 +36,7 @@ public interface UserRepository {
     <script>
     UPDATE users
     <set>
-      <if test="organization_id != null">organization_id = #{organizationId},</if>
+      <if test="organizationId != null">organization_id = #{organizationId},</if>
       <if test="email != null">email = #{email},</if>
       <if test="passwordHash != null">password = #{passwordHash},</if>
       <if test="name != null">name = #{name},</if>
