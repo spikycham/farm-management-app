@@ -37,16 +37,24 @@ public class OrganizationController {
   @PostMapping
   public ResponseEntity<ResponseOrganization> postItem(@Valid @RequestBody RequestCreateOrganization req) {
     var org = serv.createItem(req);
-    var res = new ResponseOrganization(org.getId(), org.getName(), org.getLocation(),
-        org.getCreatedAt());
+    var res = new ResponseOrganization(
+      org.getId(),
+      org.getName(),
+      org.getLocation(),
+      org.getCreatedAt()
+    );
     return ResponseEntity.created(null).body(res);
   }
 
   @PatchMapping
   public ResponseEntity<ResponseOrganization> patchItem(@Valid @RequestBody RequestUpdateOrganization req) {
     var org = serv.updateItem(req);
-    var res = new ResponseOrganization(org.getId(), org.getName(), org.getLocation(),
-        org.getCreatedAt());
+    var res = new ResponseOrganization(
+      org.getId(),
+      org.getName(),
+      org.getLocation(),
+      org.getCreatedAt()
+    );
     return ResponseEntity.ok(res);
   }
 
