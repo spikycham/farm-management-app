@@ -24,16 +24,13 @@ public class AuthService {
     }
 
     // PERF: deactivate the old sessions with `@Transactional`.
-    public ResponseUser createSession(RequestLogin req) {
-        // Validate the user.
+    public ResponseUser validateUser(RequestLogin req) {
         var user = userRepo.selectByEmail(req.email());
         if (user == null) return null;
 
         boolean matches = passwordEncoder.matches(req.password(), user.getPasswordHash());
         if (!matches) return null;
-        
-        // Signature the authorization session.
-        repo.insert(new AuthSession(RandomId.get16(), user.getId()));
+
         return new ResponseUser(
             user.getId(),
             user.getOrganizationId(),
@@ -41,6 +38,12 @@ public class AuthService {
             user.getName(),
             user.getRole(),
             user.getCreatedAt());
+    }
+
+    public AuthSession createSession(String uid) {
+        var session = new AuthSession(RandomId.get16(), uid);
+        repo.insert(session);
+        return session;
     }
 
     public void deleteSession(String id) {

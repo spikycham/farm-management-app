@@ -30,8 +30,10 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ResponseUser> login(@Valid @RequestBody RequestLogin req) {
-        var user = serv.createSession(req);
+        var user = serv.validateUser(req);
         if (user == null) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+
+        var session = serv.createSession(user.id());
 
         var cookie = ResponseCookie
                         .from("SESSION_ID")
@@ -39,6 +41,7 @@ public class AuthController {
                         .httpOnly(true)
                         .sameSite("Lax")
                         .maxAge(Duration.ofDays(1))
+                        .value(session.getId())
                         .build();
         var headers = new HttpHeaders();
         headers.set("Set-Cookie", cookie.toString());
