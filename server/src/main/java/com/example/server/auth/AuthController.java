@@ -1,6 +1,7 @@
 package com.example.server.auth;
 
 import java.time.Duration;
+import java.util.Arrays;
 
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -17,6 +18,8 @@ import com.example.server.auth.model.dto.RequestLogin;
 import com.example.server.auth.model.dto.RequestLogout;
 import com.example.server.user.model.dto.ResponseUser;
 
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController 
@@ -55,10 +58,21 @@ public class AuthController {
         return ResponseEntity.noContent().build();
     }
 
+    // TODO: I think this API is not required?
+    // Because we can just use /api/user/me to check the login status
+    // and validate the session status at filter.
     @GetMapping("/state")
-    public ResponseEntity<Boolean> status() {
-        // TODO: ask for the session status with the cookie in the request header.
-        return ResponseEntity.ok(serv.readSessionState(""));
-        
+    public ResponseEntity<Boolean> state(HttpServletRequest req) {
+        String sessionId = Arrays
+            .stream(req.getCookies())
+            .filter(cookie -> "SESSION_ID".equals(cookie.getName()))
+            .map(Cookie::getValue)
+            .findFirst()
+            .orElse(null);
+        if (sessionId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        return ResponseEntity.ok(serv.readSessionState(sessionId));
     }
 }

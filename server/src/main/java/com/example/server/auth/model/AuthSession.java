@@ -8,9 +8,11 @@ public class AuthSession {
     private Instant createdAt;
     private Instant expiredAt;
 
-    public AuthSession(String id, String userId) {
+    public AuthSession(String id, String userId, Instant createdAt, Instant expiredAt) {
         this.id = id;
         this.userId = userId;
+        this.createdAt = createdAt;
+        this.expiredAt = expiredAt;
     }
 
     public String getId() {

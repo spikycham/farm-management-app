@@ -28,7 +28,7 @@ public class AuthService {
         var user = userRepo.selectByEmail(req.email());
         if (user == null) return null;
 
-        boolean matches = passwordEncoder.matches(req.password(), user.getPasswordHash());
+        boolean matches = passwordEncoder.matches(req.password(), user.getpassword());
         if (!matches) return null;
 
         return new ResponseUser(
@@ -41,7 +41,7 @@ public class AuthService {
     }
 
     public AuthSession createSession(String uid) {
-        var session = new AuthSession(RandomId.get16(), uid);
+        var session = new AuthSession(RandomId.get16(), uid, null, null);
         repo.insert(session);
         return session;
     }
@@ -51,7 +51,7 @@ public class AuthService {
     }
 
     public boolean readSessionState(String id) {
-        var res = repo.selectById(id);
+        AuthSession res = repo.selectById(id);
         if (res.getExpiredAt().isBefore(Instant.now())) {
             return true;
         }

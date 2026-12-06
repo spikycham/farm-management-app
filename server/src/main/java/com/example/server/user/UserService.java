@@ -33,10 +33,9 @@ public class UserService {
         req.name(),
         req.role(),
         null, null);
-    int res = repo.insert(newUser);
-    if (res == 0) return null;
-
-    return repo.selectById(uid);
+    var res = repo.insert(newUser);
+    if (res == null) return null;
+    return res;
   }
 
   public List<ResponseUser> readListByOrganizationId(String oid) {

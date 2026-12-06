@@ -18,19 +18,21 @@ public interface UserRepository {
       id, organization_id, email, password, name, role
     )
     SELECT
-      #{id}, #{organizationId}, #{email}, #{passwordHash}, #{name}, #{role}::user_role
+      #{id}, #{organizationId}, #{email}, #{password}, #{name}, #{role}::user_role
     WHERE EXISTS (
       SELECT 1 FROM organizations WHERE id = #{organizationId}
     )
     ON CONFLICT (email) WHERE deleted_at IS NULL DO NOTHING
     </script>
   """)
-  int insert(User u);
+  // PERF: why this returning cannot work??
+  // `RETURNING id, organization_id, email, name, role, created_at`
+  ResponseUser insert(User u);
 
   @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
   ResponseUser selectById(String id);
 
-  @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE organization_id = #{organizationId} AND deleted_at IS NULL")
+  @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE organization_id = #{organization_id} AND deleted_at IS NULL")
   List<ResponseUser> selectAllByOrganizationId(String organizationId);
 
   @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE email = #{email} AND deleted_at IS NULL")
@@ -42,7 +44,7 @@ public interface UserRepository {
     <set>
       <if test="organizationId != null">organization_id = #{organizationId},</if>
       <if test="email != null">email = #{email},</if>
-      <if test="passwordHash != null">password = #{passwordHash},</if>
+      <if test="password != null">password = #{password},</if>
       <if test="name != null">name = #{name},</if>
       <if test="role != null">role = #{role}::user_role</if>
     </set>

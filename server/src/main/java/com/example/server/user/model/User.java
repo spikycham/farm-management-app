@@ -6,7 +6,7 @@ public class User {
   private String id;
   private String organizationId;
   private String email;
-  private String passwordHash;
+  private String password;
   private String name;
   private UserRole role;
   private Instant createdAt;
@@ -16,7 +16,7 @@ public class User {
     String id,
     String organizationId,
     String email,
-    String passwordHash,
+    String password,
     String name,
     UserRole role,
     Instant createdAt,
@@ -25,7 +25,7 @@ public class User {
     this.id = id;
     this.organizationId = organizationId;
     this.email = email;
-    this.passwordHash = passwordHash;
+    this.password = password;
     this.name = name;
     this.role = role;
     this.createdAt = createdAt;
@@ -35,36 +35,29 @@ public class User {
   public String getId() {
     return id;
   }
-
   public String getOrganizationId() {
     return organizationId;
   }
-
   public String getEmail() {
     return email;
   }
-
-  public String getPasswordHash() {
-    return passwordHash;
+  public String getpassword() {
+    return password;
   }
-
   public String getName() {
     return name;
   }
-
   public UserRole getRole() {
     return role;
   }
-
   public Instant getCreatedAt() {
     return createdAt;
   }
-
   public Instant getDeletedAt() {
     return deletedAt;
   }
 
-  public void setPasswordHash(String passwordHash) {
-    this.passwordHash = passwordHash;
+  public void setPassword(String password) {
+    this.password = password;
   }
 }
