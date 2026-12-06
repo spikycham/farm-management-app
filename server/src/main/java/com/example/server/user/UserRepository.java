@@ -33,6 +33,9 @@ public interface UserRepository {
   @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE organization_id = #{organizationId} AND deleted_at IS NULL")
   List<ResponseUser> selectAllByOrganizationId(String organizationId);
 
+  @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE email = #{email} AND deleted_at IS NULL")
+  User selectByEmail(String email);
+
   @Update("""
     <script>
     UPDATE users

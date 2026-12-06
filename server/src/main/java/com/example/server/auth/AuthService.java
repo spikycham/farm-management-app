@@ -2,9 +2,11 @@ package com.example.server.auth;
 
 import java.time.Instant;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.server.auth.model.AuthSession;
+import com.example.server.auth.model.dto.RequestLogin;
 import com.example.server.user.UserRepository;
 import com.example.server.user.model.dto.ResponseUser;
 import com.example.server.utils.RandomId;
@@ -13,16 +15,32 @@ import com.example.server.utils.RandomId;
 public class AuthService {
     private final AuthRepository repo;
     private final UserRepository userRepo;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(AuthRepository repo, UserRepository userRepo) {
+    public AuthService(AuthRepository repo, UserRepository userRepo, PasswordEncoder passwordEncoder) {
         this.repo = repo;
         this.userRepo = userRepo;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // PERF: deactivate the old sessions with `@Transactional`.
-    public ResponseUser createSession(String userId) {
-        repo.insert(new AuthSession(RandomId.get16(), userId));
-        return userRepo.selectById(userId);
+    public ResponseUser createSession(RequestLogin req) {
+        // Validate the user.
+        var user = userRepo.selectByEmail(req.email());
+        if (user == null) return null;
+
+        boolean matches = passwordEncoder.matches(req.password(), user.getPasswordHash());
+        if (!matches) return null;
+        
+        // Signature the authorization session.
+        repo.insert(new AuthSession(RandomId.get16(), user.getId()));
+        return new ResponseUser(
+            user.getId(),
+            user.getOrganizationId(),
+            user.getEmail(),
+            user.getName(),
+            user.getRole(),
+            user.getCreatedAt());
     }
 
     public void deleteSession(String id) {

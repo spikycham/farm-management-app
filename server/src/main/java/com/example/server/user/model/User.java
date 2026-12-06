@@ -12,8 +12,16 @@ public class User {
   private Instant createdAt;
   private Instant deletedAt;
 
-  public User(String id, String organizationId, String email, String passwordHash, String name, UserRole role,
-      Instant createdAt, Instant deletedAt) {
+  public User(
+    String id,
+    String organizationId,
+    String email,
+    String passwordHash,
+    String name,
+    UserRole role,
+    Instant createdAt,
+    Instant deletedAt
+  ) {
     this.id = id;
     this.organizationId = organizationId;
     this.email = email;

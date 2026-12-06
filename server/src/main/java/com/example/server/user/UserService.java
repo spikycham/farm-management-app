@@ -44,6 +44,7 @@ public class UserService {
   }
 
   public ResponseUser update(RequestUpdateUser req) {
+    // TODO: treat the password different!
     boolean hasVal = Arrays.stream(req.getClass().getRecordComponents()).anyMatch(component -> {
       try {
         return component.getAccessor().invoke(req) != null;
