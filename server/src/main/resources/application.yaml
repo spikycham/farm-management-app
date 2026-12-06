@@ -18,3 +18,8 @@ spring:
         # clean-disabled: false # set to true in production
     jackson:
         property-naming-strategy: SNAKE_CASE
+
+mybatis:
+    configuration:
+        map-underscore-to-camel-case: true
+        arg-name-based-constructor-auto-mapping: true
