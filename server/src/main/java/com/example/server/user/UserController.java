@@ -41,7 +41,6 @@ public class UserController {
 
     @GetMapping("/me")
     public ResponseEntity<ResponseUser> getMe(Authentication auth) {
-        // TODO: get the user data from userId in the request session.
         if (auth == null || !auth.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
@@ -82,6 +81,18 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         return ResponseEntity.ok(null);
+    }
+
+    @PatchMapping("/{uid}/organization/{oid}")
+    public ResponseEntity<ResponseUser> updateOrganization(
+        @PathVariable String uid,
+        @PathVariable String oid
+    ) {
+        var user = serv.updateOrganization(uid, oid);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return ResponseEntity.ok(user);
     }
 
     @DeleteMapping("/{uid}")

@@ -39,7 +39,6 @@ public interface UserRepository {
     @Select("SELECT password FROM users WHERE id = #{id} AND deleted_at IS NULL")
     String selectPasswordById(String id);
 
-    // TODO: Organization should be a single api.
     @Update("""
         <script>
         UPDATE users
@@ -52,6 +51,17 @@ public interface UserRepository {
         </script>
     """)
     int updateById(User user);
+
+    @Select("""
+        UPDATE users SET organization_id = #{oid}
+        WHERE id = #{uid}
+            AND deleted_at IS NULL
+            AND EXISTS (
+                SELECT 1 FROM organizations WHERE id = #{oid} AND deleted_at IS NULL
+            )
+        RETURNING id, organization_id, email, name, role, created_at
+    """)
+    ResponseUser updateOrganizationById(String uid, String oid);
 
     @Update("UPDATE users SET password = #{password} WHERE id = #{id} AND deleted_at IS NULL")
     int updatePasswordById(String id, String password);

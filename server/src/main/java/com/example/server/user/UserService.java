@@ -77,6 +77,10 @@ public class UserService {
         return repo.updatePasswordById(uid, newPasswordHash);
     }
 
+    public ResponseUser updateOrganization(String uid, String oid) {
+        return repo.updateOrganizationById(uid, oid);
+    }
+
     public void delete(String id) {
         repo.deleteById(id);
     }
