@@ -12,30 +12,30 @@ import com.example.server.utils.RandomId;
 
 @Service
 public class OrganizationService {
-  private final OrganizationRepository repo;
+    private final OrganizationRepository repo;
 
-  public OrganizationService(OrganizationRepository repo) {
-    this.repo = repo;
-  }
-
-  public List<Organization> readList() {
-    return repo.selectAll();
-  }
-
-  public Organization createItem(RequestCreateOrganization req) {
-    String id = RandomId.get16();
-    repo.insert(id, req.name(), req.location());
-    return repo.selectById(id);
-  }
-
-  public Organization updateItem(RequestUpdateOrganization req) {
-    if (req.name() != null || req.location() != null) {
-      repo.updateById(req.id(), req.name(), req.location());
+    public OrganizationService(OrganizationRepository repo) {
+        this.repo = repo;
     }
-    return repo.selectById(req.id());
-  }
 
-  public void deleteItem(RequestDeleteOrganization req) {
-    repo.deleteById(req.id());
-  }
+    public List<Organization> readList() {
+        return repo.selectAll();
+    }
+
+    public Organization createItem(RequestCreateOrganization req) {
+        String id = RandomId.get16();
+        repo.insert(id, req.name(), req.location());
+        return repo.selectById(id);
+    }
+
+    public Organization updateItem(RequestUpdateOrganization req) {
+        if (req.name() != null || req.location() != null) {
+          repo.updateById(req.id(), req.name(), req.location());
+        }
+        return repo.selectById(req.id());
+    }
+
+    public void deleteItem(RequestDeleteOrganization req) {
+        repo.deleteById(req.id());
+    }
 }

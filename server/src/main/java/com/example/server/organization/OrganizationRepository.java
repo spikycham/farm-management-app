@@ -11,27 +11,27 @@ import com.example.server.organization.model.Organization;
 
 @Mapper
 public interface OrganizationRepository {
-  @Select("SELECT id, name, location, created_at FROM organizations WHERE id = #{id} AND deleted_at IS NULL")
-  Organization selectById(String id);
+    @Select("SELECT id, name, location, created_at FROM organizations WHERE id = #{id} AND deleted_at IS NULL")
+    Organization selectById(String id);
 
-  @Select("SELECT id, name, location, created_at FROM organizations WHERE deleted_at IS NULL")
-  List<Organization> selectAll();
+    @Select("SELECT id, name, location, created_at FROM organizations WHERE deleted_at IS NULL")
+    List<Organization> selectAll();
 
-  @Insert("INSERT INTO organizations (id, name, location) VALUES (#{id}, #{name}, #{location})")
-  int insert(String id, String name, String location);
+    @Insert("INSERT INTO organizations (id, name, location) VALUES (#{id}, #{name}, #{location})")
+    int insert(String id, String name, String location);
 
-  @Update("""
-      <script>
-      UPDATE organizations
-      <set>
-        <if test="name != null">name = #{name},</if>
-        <if test="location != null">location = #{location}</if>
-      </set>
-      WHERE id = #{id}
-      </script>
-      """)
-  int updateById(String id, String name, String location);
+    @Update("""
+        <script>
+        UPDATE organizations
+        <set>
+          <if test="name != null">name = #{name},</if>
+          <if test="location != null">location = #{location}</if>
+        </set>
+        WHERE id = #{id}
+        </script>
+        """)
+    int updateById(String id, String name, String location);
 
-  @Update("UPDATE organizations SET deleted_at = NOW() WHERE id = #{id}")
-  int deleteById(String id);
+    @Update("UPDATE organizations SET deleted_at = NOW() WHERE id = #{id}")
+    int deleteById(String id);
 }

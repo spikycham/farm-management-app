@@ -25,49 +25,49 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/api/user")
 public class UserController {
-  private final UserService serv;
+    private final UserService serv;
 
-  public UserController(UserService serv) {
-    this.serv = serv;
-  }
+    public UserController(UserService serv) {
+        this.serv = serv;
+    }
 
-  @PostMapping
-  public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser req) {
-    var resp = serv.create(req);
-    if (resp == null) return ResponseEntity.status(409).build();
-    return ResponseEntity.created(null).body(resp);
-  }
+    @PostMapping
+    public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser req) {
+        var resp = serv.create(req);
+        if (resp == null) return ResponseEntity.status(409).build();
+        return ResponseEntity.created(null).body(resp);
+    }
 
-  @GetMapping("/me")
-  public ResponseEntity<ResponseUser> getMe() {
-    // TODO: get user with the session id in the session table (db_pg).
-    var me = new ResponseUser(
-      RandomId.get16(),
-      RandomId.get16(),
-      "alex@example.com",
-      "Alex", UserRole.ADMIN,
-      Instant.now());
-    return ResponseEntity.ok(me);
-  }
+    @GetMapping("/me")
+    public ResponseEntity<ResponseUser> getMe() {
+        // TODO: get user with the session id in the session table (db_pg).
+        var me = new ResponseUser(
+          RandomId.get16(),
+          RandomId.get16(),
+          "alex@example.com",
+          "Alex", UserRole.ADMIN,
+          Instant.now());
+        return ResponseEntity.ok(me);
+    }
 
-  // TODO: by role?
-  @GetMapping("/list")
-  public ResponseEntity<List<ResponseUser>> getList(@RequestParam(required = true, name = "oid") String oid) {
-    if (oid.length() != 16) return ResponseEntity.badRequest().build();
+    // TODO: by role?
+    @GetMapping("/list")
+    public ResponseEntity<List<ResponseUser>> getList(@RequestParam(required = true, name = "oid") String oid) {
+        if (oid.length() != 16) return ResponseEntity.badRequest().build();
 
-    return ResponseEntity.ok(serv.readListByOrganizationId(oid));
-  }
+        return ResponseEntity.ok(serv.readListByOrganizationId(oid));
+    }
 
-  @PatchMapping
-  public ResponseEntity<ResponseUser> patch(@Valid @RequestBody RequestUpdateUser req) {
-    var resp = serv.update(req);
-    if (resp == null) return ResponseEntity.notFound().build();
-    return ResponseEntity.ok(resp);
-  }
+    @PatchMapping
+    public ResponseEntity<ResponseUser> patch(@Valid @RequestBody RequestUpdateUser req) {
+        var resp = serv.update(req);
+        if (resp == null) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(resp);
+    }
 
-  @DeleteMapping
-  public ResponseEntity<Void> delete(@Valid @RequestBody RequestDeleteUser req) {
-    serv.delete(req.id());
-    return ResponseEntity.noContent().build();
-  }
+    @DeleteMapping
+    public ResponseEntity<Void> delete(@Valid @RequestBody RequestDeleteUser req) {
+        serv.delete(req.id());
+        return ResponseEntity.noContent().build();
+    }
 }

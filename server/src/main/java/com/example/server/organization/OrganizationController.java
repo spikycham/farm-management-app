@@ -22,45 +22,45 @@ import jakarta.validation.Valid;
 @Controller
 @RequestMapping("/api/organization")
 public class OrganizationController {
-  public final OrganizationService serv;
+    public final OrganizationService serv;
 
-  public OrganizationController(OrganizationService serv) {
-    this.serv = serv;
-  }
+    public OrganizationController(OrganizationService serv) {
+        this.serv = serv;
+    }
 
-  @GetMapping("/list")
-  public ResponseEntity<List<Organization>> getList() {
-    // TODO: including the number of farms, farmers.
-    return ResponseEntity.ok(serv.readList());
-  }
+    @GetMapping("/list")
+    public ResponseEntity<List<Organization>> getList() {
+        // TODO: including the number of farms, farmers.
+        return ResponseEntity.ok(serv.readList());
+    }
 
-  @PostMapping
-  public ResponseEntity<ResponseOrganization> postItem(@Valid @RequestBody RequestCreateOrganization req) {
-    var org = serv.createItem(req);
-    var res = new ResponseOrganization(
-      org.getId(),
-      org.getName(),
-      org.getLocation(),
-      org.getCreatedAt()
-    );
-    return ResponseEntity.created(null).body(res);
-  }
+    @PostMapping
+    public ResponseEntity<ResponseOrganization> postItem(@Valid @RequestBody RequestCreateOrganization req) {
+        var org = serv.createItem(req);
+        var res = new ResponseOrganization(
+          org.getId(),
+          org.getName(),
+          org.getLocation(),
+          org.getCreatedAt()
+        );
+        return ResponseEntity.created(null).body(res);
+    }
 
-  @PatchMapping
-  public ResponseEntity<ResponseOrganization> patchItem(@Valid @RequestBody RequestUpdateOrganization req) {
-    var org = serv.updateItem(req);
-    var res = new ResponseOrganization(
-      org.getId(),
-      org.getName(),
-      org.getLocation(),
-      org.getCreatedAt()
-    );
-    return ResponseEntity.ok(res);
-  }
+    @PatchMapping
+    public ResponseEntity<ResponseOrganization> patchItem(@Valid @RequestBody RequestUpdateOrganization req) {
+        var org = serv.updateItem(req);
+        var res = new ResponseOrganization(
+          org.getId(),
+          org.getName(),
+          org.getLocation(),
+          org.getCreatedAt()
+        );
+        return ResponseEntity.ok(res);
+    }
 
-  @DeleteMapping
-  public ResponseEntity<Void> deleteItem(@Valid @RequestBody RequestDeleteOrganization req) {
-    serv.deleteItem(req);
-    return ResponseEntity.noContent().build();
-  }
+    @DeleteMapping
+    public ResponseEntity<Void> deleteItem(@Valid @RequestBody RequestDeleteOrganization req) {
+        serv.deleteItem(req);
+        return ResponseEntity.noContent().build();
+    }
 }
