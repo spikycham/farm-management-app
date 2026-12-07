@@ -28,7 +28,7 @@ public class AuthService {
         var user = userRepo.selectByEmail(req.email());
         if (user == null) return null;
 
-        boolean matches = passwordEncoder.matches(req.password(), user.getpassword());
+        boolean matches = passwordEncoder.matches(req.password(), user.getPassword());
         if (!matches) return null;
 
         return new ResponseUser(

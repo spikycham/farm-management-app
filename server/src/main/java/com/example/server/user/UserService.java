@@ -3,11 +3,14 @@ package com.example.server.user;
 import java.util.Arrays;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.user.model.User;
 import com.example.server.user.model.dto.RequestCreateUser;
+import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
 import com.example.server.user.model.dto.ResponseUser;
 import com.example.server.utils.RandomId;
@@ -15,11 +18,11 @@ import com.example.server.utils.RandomId;
 @Service
 public class UserService {
     private final UserRepository repo;
-    private final PasswordEncoder pe;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository repo, PasswordEncoder pe) {
+    public UserService(UserRepository repo, PasswordEncoder passwordEncoder) {
         this.repo = repo;
-        this.pe = pe;
+        this.passwordEncoder = passwordEncoder;
     }
 
     // TODO: the role handler
@@ -29,7 +32,7 @@ public class UserService {
             uid,
             req.organizationId(),
             req.email(),
-            pe.encode(req.password()),
+            passwordEncoder.encode(req.password()),
             req.name(),
             req.role(),
             null, null);
@@ -55,7 +58,27 @@ public class UserService {
             int res = repo.updateById(user);
             if (res == 0) return null;
         }
-        return repo.selectById(req.id());
+
+        var user = repo.selectById(req.id());
+        return new ResponseUser(
+            user.getId(),
+            user.getOrganizationId(),
+            user.getEmail(),
+            user.getName(),
+            user.getRole(),
+            user.getCreatedAt()
+        );
+    }
+
+    public int updatePassword(String uid, RequestPatchPassword req) {
+        var user = repo.selectById(uid);
+        boolean matches = passwordEncoder.matches(req.currentPassword(), user.getPassword());
+        if (!matches) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        var newPasswordHash = passwordEncoder.encode(req.newPassword());
+        return repo.updatePasswordById(uid, newPasswordHash);
     }
 
     public void delete(String id) {

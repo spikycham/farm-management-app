@@ -80,4 +80,6 @@ public class AuthController {
 
         return ResponseEntity.ok(serv.readSessionState(sessionId));
     }
+
+    // TODO: reset password when the user not logged in.
 }

@@ -29,8 +29,8 @@ public interface UserRepository {
     // `RETURNING id, organization_id, email, name, role, created_at`
     ResponseUser insert(User u);
 
-    @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
-    ResponseUser selectById(String id);
+    @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
+    User selectById(String id);
 
     @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE organization_id = #{organization_id} AND deleted_at IS NULL")
     List<ResponseUser> selectAllByOrganizationId(String organizationId);
@@ -52,6 +52,9 @@ public interface UserRepository {
         </script>
     """)
     int updateById(User user);
+
+    @Update("UPDATE users SET password = #{password} WHERE id = #{id} AND deleted_at IS NULL")
+    int updatePasswordById(String id, String password);
 
     @Update("UPDATE users SET deleted_at = NOW() WHERE id = #{id} AND deleted_at IS NULL")
     int deleteById(String id);

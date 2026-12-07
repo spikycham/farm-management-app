@@ -3,19 +3,23 @@ package com.example.server.user;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestDeleteUser;
+import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
 import com.example.server.user.model.dto.ResponseUser;
 import com.example.server.utils.RandomId;
@@ -63,6 +67,19 @@ public class UserController {
         var resp = serv.update(req);
         if (resp == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(resp);
+    }
+
+    // Change password when the user is logged in.
+    @PatchMapping("/{id}/password")
+    public ResponseEntity<Void> patchPassword(
+        @PathVariable String id,
+        @Valid @RequestBody RequestPatchPassword req
+    ) {
+        int rows = serv.updatePassword(id, req);
+        if (rows == 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        return ResponseEntity.ok(null);
     }
 
     @DeleteMapping
