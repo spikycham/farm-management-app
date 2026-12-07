@@ -18,7 +18,7 @@ public interface AuthRepository {
     void insert(AuthSession s);
 
     @Update("UPDATE sessions SET expired_at = NOW() WHERE id = #{id} AND expired_at > NOW()")
-    void deactivate(String id);
+    int deactivate(String id);
 
     @Select ("SELECT id, user_id, created_at, expired_at FROM sessions WHERE id = #{id}")
     AuthSession selectById(String id);

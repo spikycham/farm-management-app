@@ -23,7 +23,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 @RestController 
-@RequestMapping("/api/session")
+@RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService serv;
 
