@@ -1,5 +1,9 @@
 {
     "name": "@web/tsconfig",
     "private": true,
-    "version": "0.0.0"
+    "version": "0.0.0",
+    "files": [
+        "app.json",
+        "node.json"
+    ]
 }
