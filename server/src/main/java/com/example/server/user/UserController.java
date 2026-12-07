@@ -18,7 +18,6 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
-import com.example.server.user.model.dto.RequestDeleteUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
 import com.example.server.user.model.dto.ResponseUser;
@@ -36,8 +35,8 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser req) {
-        var resp = serv.create(req);
+    public ResponseEntity<ResponseUser> postUser(@Valid @RequestBody RequestCreateUser body) {
+        var resp = serv.create(body);
         if (resp == null) return ResponseEntity.status(409).build();
         return ResponseEntity.created(null).body(resp);
     }
@@ -58,13 +57,15 @@ public class UserController {
     @GetMapping("/list")
     public ResponseEntity<List<ResponseUser>> getList(@RequestParam(required = true, name = "oid") String oid) {
         if (oid.length() != 16) return ResponseEntity.badRequest().build();
-
         return ResponseEntity.ok(serv.readListByOrganizationId(oid));
     }
 
-    @PatchMapping
-    public ResponseEntity<ResponseUser> patch(@Valid @RequestBody RequestUpdateUser req) {
-        var resp = serv.update(req);
+    @PatchMapping("/{uid}")
+    public ResponseEntity<ResponseUser> patch(
+        @PathVariable String uid,
+        @Valid @RequestBody RequestUpdateUser body
+    ) {
+        var resp = serv.update(uid, body);
         if (resp == null) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(resp);
     }
@@ -73,18 +74,18 @@ public class UserController {
     @PatchMapping("/{id}/password")
     public ResponseEntity<Void> patchPassword(
         @PathVariable String id,
-        @Valid @RequestBody RequestPatchPassword req
+        @Valid @RequestBody RequestPatchPassword body
     ) {
-        int rows = serv.updatePassword(id, req);
+        int rows = serv.updatePassword(id, body);
         if (rows == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
         return ResponseEntity.ok(null);
     }
 
-    @DeleteMapping
-    public ResponseEntity<Void> delete(@Valid @RequestBody RequestDeleteUser req) {
-        serv.delete(req.id());
+    @DeleteMapping("/{uid}")
+    public ResponseEntity<Void> delete(@PathVariable String uid) {
+        serv.delete(uid);
         return ResponseEntity.noContent().build();
     }
 }

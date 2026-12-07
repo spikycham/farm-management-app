@@ -27,15 +27,15 @@ public class UserService {
 
     // PERF: the service layer should only response entities?
     // Or DTO is also okay?
-    public ResponseUser create(RequestCreateUser req)  {
+    public ResponseUser create(RequestCreateUser body)  {
         var uid = RandomId.get16();
         var newUser = new User(
             uid,
-            req.organizationId(),
-            req.email(),
-            passwordEncoder.encode(req.password()),
-            req.name(),
-            req.role(),
+            body.organizationId(),
+            body.email(),
+            passwordEncoder.encode(body.password()),
+            body.name(),
+            body.role(),
             null, null
         );
         var insertedUser = repo.insert(newUser);
@@ -53,21 +53,21 @@ public class UserService {
     public List<ResponseUser> readListByOrganizationId(String oid) {
         return repo.selectAllByOrganizationId(oid); }
 
-    public ResponseUser update(RequestUpdateUser req) {
-        boolean hasVal = Arrays.stream(req.getClass().getRecordComponents()).anyMatch(component -> {
+    public ResponseUser update(String uid, RequestUpdateUser body) {
+        boolean hasVal = Arrays.stream(body.getClass().getRecordComponents()).anyMatch(component -> {
             try {
-                return component.getAccessor().invoke(req) != null;
+                return component.getAccessor().invoke(body) != null;
             } catch(Exception e) {
                 throw new RuntimeException(e);
             }
         });
         if (hasVal) {
-            var user = new User(req.id(), req.organizationId(), req.email(), null, req.name(), req.role(), null, null);
+            var user = new User(uid, body.organizationId(), body.email(), null, body.name(), body.role(), null, null);
             int res = repo.updateById(user);
             if (res == 0) return null;
         }
 
-        var user = repo.selectById(req.id());
+        var user = repo.selectById(uid);
         return new ResponseUser(
             user.getId(),
             user.getOrganizationId(),
@@ -78,14 +78,14 @@ public class UserService {
         );
     }
 
-    public int updatePassword(String uid, RequestPatchPassword req) {
+    public int updatePassword(String uid, RequestPatchPassword body) {
         var user = repo.selectById(uid);
-        boolean matches = passwordEncoder.matches(req.currentPassword(), user.getPassword());
+        boolean matches = passwordEncoder.matches(body.currentPassword(), user.getPassword());
         if (!matches) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }
 
-        var newPasswordHash = passwordEncoder.encode(req.newPassword());
+        var newPasswordHash = passwordEncoder.encode(body.newPassword());
         return repo.updatePasswordById(uid, newPasswordHash);
     }
 

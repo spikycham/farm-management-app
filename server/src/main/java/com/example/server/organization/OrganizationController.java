@@ -7,13 +7,14 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.example.server.organization.model.Organization;
 import com.example.server.organization.model.dto.RequestCreateOrganization;
-import com.example.server.organization.model.dto.RequestDeleteOrganization;
 import com.example.server.organization.model.dto.RequestUpdateOrganization;
 import com.example.server.organization.model.dto.ResponseOrganization;
 
@@ -35,8 +36,8 @@ public class OrganizationController {
     }
 
     @PostMapping
-    public ResponseEntity<ResponseOrganization> postItem(@Valid @RequestBody RequestCreateOrganization req) {
-        var org = serv.createItem(req);
+    public ResponseEntity<ResponseOrganization> postItem(@Valid @RequestBody RequestCreateOrganization body) {
+        var org = serv.createItem(body);
         var res = new ResponseOrganization(
           org.getId(),
           org.getName(),
@@ -46,9 +47,12 @@ public class OrganizationController {
         return ResponseEntity.created(null).body(res);
     }
 
-    @PatchMapping
-    public ResponseEntity<ResponseOrganization> patchItem(@Valid @RequestBody RequestUpdateOrganization req) {
-        var org = serv.updateItem(req);
+    @PatchMapping("/{oid}")
+    public ResponseEntity<ResponseOrganization> patchItem(
+        @PathVariable String oid,
+        @Valid @RequestBody RequestUpdateOrganization body
+    ) {
+        var org = serv.updateItem(oid, body);
         var res = new ResponseOrganization(
           org.getId(),
           org.getName(),
@@ -58,9 +62,9 @@ public class OrganizationController {
         return ResponseEntity.ok(res);
     }
 
-    @DeleteMapping
-    public ResponseEntity<Void> deleteItem(@Valid @RequestBody RequestDeleteOrganization req) {
-        serv.deleteItem(req);
+    @DeleteMapping("/{oid}")
+    public ResponseEntity<Void> deleteItem(@PathVariable String oid) {
+        serv.deleteItem(oid);
         return ResponseEntity.noContent().build();
     }
 }
