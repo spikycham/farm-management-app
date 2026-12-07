@@ -2,7 +2,6 @@ package com.example.server.user;
 
 import java.util.List;
 
-import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
@@ -12,7 +11,7 @@ import com.example.server.user.model.dto.ResponseUser;
 
 @Mapper
 public interface UserRepository {
-    @Insert("""
+    @Select("""
         <script>
         INSERT INTO users (
             id, organization_id, email, password, name, role
@@ -23,11 +22,10 @@ public interface UserRepository {
             SELECT 1 FROM organizations WHERE id = #{organizationId}
         )
         ON CONFLICT (email) WHERE deleted_at IS NULL DO NOTHING
+        RETURNING id, organization_id, email, password, name, role, created_at, deleted_at
         </script>
     """)
-    // PERF: why this returning cannot work??
-    // `RETURNING id, organization_id, email, name, role, created_at`
-    ResponseUser insert(User u);
+    User insert(User u);
 
     @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
     User selectById(String id);

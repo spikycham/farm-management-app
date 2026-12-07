@@ -23,3 +23,13 @@ mybatis:
     configuration:
         map-underscore-to-camel-case: true
         arg-name-based-constructor-auto-mapping: true
+
+server:
+    servlet:
+        session:
+            timeout: 1d
+            cookie:
+                name: SESSION_ID
+                http-only: true
+                secure: true
+                same-site: lax

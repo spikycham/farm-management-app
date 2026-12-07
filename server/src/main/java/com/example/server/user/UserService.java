@@ -25,7 +25,8 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    // TODO: the role handler
+    // PERF: the service layer should only response entities?
+    // Or DTO is also okay?
     public ResponseUser create(RequestCreateUser req)  {
         var uid = RandomId.get16();
         var newUser = new User(
@@ -35,17 +36,24 @@ public class UserService {
             passwordEncoder.encode(req.password()),
             req.name(),
             req.role(),
-            null, null);
-        var res = repo.insert(newUser);
-        if (res == null) return null;
-        return res;
+            null, null
+        );
+        var insertedUser = repo.insert(newUser);
+        if (insertedUser == null) return null;
+        return new ResponseUser(
+            insertedUser.getId(),
+            insertedUser.getOrganizationId(),
+            insertedUser.getEmail(),
+            insertedUser.getName(),
+            insertedUser.getRole(),
+            insertedUser.getCreatedAt()
+        );
     }
 
     public List<ResponseUser> readListByOrganizationId(String oid) {
         return repo.selectAllByOrganizationId(oid); }
 
     public ResponseUser update(RequestUpdateUser req) {
-        // TODO: treat the password different!
         boolean hasVal = Arrays.stream(req.getClass().getRecordComponents()).anyMatch(component -> {
             try {
                 return component.getAccessor().invoke(req) != null;

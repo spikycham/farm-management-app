@@ -44,7 +44,7 @@ public class UserController {
 
     @GetMapping("/me")
     public ResponseEntity<ResponseUser> getMe() {
-        // TODO: get user with the session id in the session table (db_pg).
+        // TODO: get the user data from userId in the request session.
         var me = new ResponseUser(
           RandomId.get16(),
           RandomId.get16(),
