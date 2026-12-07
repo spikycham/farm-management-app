@@ -8,6 +8,7 @@ public class ServerApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(ServerApplication.class, args);
+		// TODO: handle all the response errors and set the body to be empty.
 	}
 
 }

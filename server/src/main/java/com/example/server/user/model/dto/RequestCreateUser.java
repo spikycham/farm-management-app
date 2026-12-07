@@ -11,5 +11,5 @@ public record RequestCreateUser(
     @NotBlank @Email String email,
     @NotBlank @Size(min = 3, max = 30) String password,
     @NotBlank @Size(min = 3, max = 30) String name,
-    UserRole role) {
-}
+    UserRole role
+) {}

@@ -10,5 +10,5 @@ public record ResponseUser(
     String email,
     String name,
     UserRole role,
-    Instant createdAt) {
-}
+    Instant createdAt
+) {}

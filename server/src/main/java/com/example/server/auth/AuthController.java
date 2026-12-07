@@ -63,8 +63,13 @@ public class AuthController {
     // and validate the session status at filter.
     @GetMapping("/state")
     public ResponseEntity<Boolean> state(HttpServletRequest req) {
+        var cookies = req.getCookies();
+        if (cookies == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
         String sessionId = Arrays
-            .stream(req.getCookies())
+            .stream(cookies)
             .filter(cookie -> "SESSION_ID".equals(cookie.getName()))
             .map(Cookie::getValue)
             .findFirst()

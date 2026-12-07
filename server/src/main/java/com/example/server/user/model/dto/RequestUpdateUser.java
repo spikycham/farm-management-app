@@ -10,7 +10,6 @@ public record RequestUpdateUser(
     @NotBlank @Size (min = 16, max = 16) String id,
     @Size (min = 16, max = 16) String organizationId,
     @Email String email,
-    @Size(min = 3, max = 30) String password,
     @Size(min = 3, max = 30) String name,
     UserRole role
 ) {}

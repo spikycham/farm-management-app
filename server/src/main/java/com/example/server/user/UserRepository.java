@@ -38,13 +38,13 @@ public interface UserRepository {
     @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE email = #{email} AND deleted_at IS NULL")
     User selectByEmail(String email);
 
+    // TODO: make sure the organization exists.
     @Update("""
         <script>
         UPDATE users
         <set>
             <if test="organizationId != null">organization_id = #{organizationId},</if>
             <if test="email != null">email = #{email},</if>
-            <if test="password != null">password = #{password},</if>
             <if test="name != null">name = #{name},</if>
             <if test="role != null">role = #{role}::user_role</if>
         </set>

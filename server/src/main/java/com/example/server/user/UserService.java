@@ -51,7 +51,7 @@ public class UserService {
             }
         });
         if (hasVal) {
-            var user = new User(req.id(), req.organizationId(), req.email(), req.password(), req.name(), req.role(), null, null);
+            var user = new User(req.id(), req.organizationId(), req.email(), null, req.name(), req.role(), null, null);
             int res = repo.updateById(user);
             if (res == 0) return null;
         }
