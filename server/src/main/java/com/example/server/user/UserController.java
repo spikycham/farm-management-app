@@ -1,10 +1,10 @@
 package com.example.server.user;
 
-import java.time.Instant;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,12 +16,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.server.user.model.UserRole;
 import com.example.server.user.model.dto.RequestCreateUser;
 import com.example.server.user.model.dto.RequestPatchPassword;
 import com.example.server.user.model.dto.RequestUpdateUser;
 import com.example.server.user.model.dto.ResponseUser;
-import com.example.server.utils.RandomId;
 
 import jakarta.validation.Valid;
 
@@ -42,14 +40,17 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<ResponseUser> getMe() {
+    public ResponseEntity<ResponseUser> getMe(Authentication auth) {
         // TODO: get the user data from userId in the request session.
-        var me = new ResponseUser(
-          RandomId.get16(),
-          RandomId.get16(),
-          "alex@example.com",
-          "Alex", UserRole.ADMIN,
-          Instant.now());
+        if (auth == null || !auth.isAuthenticated()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        var userId = auth.getName();
+        var me = serv.readUser(userId);
+        if (me == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
         return ResponseEntity.ok(me);
     }
 

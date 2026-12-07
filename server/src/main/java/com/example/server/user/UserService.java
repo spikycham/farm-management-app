@@ -38,20 +38,16 @@ public class UserService {
             body.role(),
             null, null
         );
-        var insertedUser = repo.insert(newUser);
-        if (insertedUser == null) return null;
-        return new ResponseUser(
-            insertedUser.getId(),
-            insertedUser.getOrganizationId(),
-            insertedUser.getEmail(),
-            insertedUser.getName(),
-            insertedUser.getRole(),
-            insertedUser.getCreatedAt()
-        );
+        return repo.insert(newUser);
     }
 
     public List<ResponseUser> readListByOrganizationId(String oid) {
-        return repo.selectAllByOrganizationId(oid); }
+        return repo.selectAllByOrganizationId(oid);
+    }
+
+    public ResponseUser readUser(String uid) {
+        return repo.selectById(uid);
+    }
 
     public ResponseUser update(String uid, RequestUpdateUser body) {
         boolean hasVal = Arrays.stream(body.getClass().getRecordComponents()).anyMatch(component -> {
@@ -67,20 +63,12 @@ public class UserService {
             if (res == 0) return null;
         }
 
-        var user = repo.selectById(uid);
-        return new ResponseUser(
-            user.getId(),
-            user.getOrganizationId(),
-            user.getEmail(),
-            user.getName(),
-            user.getRole(),
-            user.getCreatedAt()
-        );
+        return repo.selectById(uid);
     }
 
     public int updatePassword(String uid, RequestPatchPassword body) {
-        var user = repo.selectById(uid);
-        boolean matches = passwordEncoder.matches(body.currentPassword(), user.getPassword());
+        var currentPassword = repo.selectPasswordById(uid);
+        boolean matches = passwordEncoder.matches(body.currentPassword(), currentPassword);
         if (!matches) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
         }

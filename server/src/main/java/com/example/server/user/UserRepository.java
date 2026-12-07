@@ -22,13 +22,13 @@ public interface UserRepository {
             SELECT 1 FROM organizations WHERE id = #{organizationId}
         )
         ON CONFLICT (email) WHERE deleted_at IS NULL DO NOTHING
-        RETURNING id, organization_id, email, password, name, role, created_at, deleted_at
+        RETURNING id, organization_id, email, name, role, created_at
         </script>
     """)
-    User insert(User u);
+    ResponseUser insert(User u);
 
     @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE id = #{id} AND deleted_at IS NULL")
-    User selectById(String id);
+    ResponseUser selectById(String id);
 
     @Select("SELECT id, organization_id, email, name, role, created_at FROM users WHERE organization_id = #{organization_id} AND deleted_at IS NULL")
     List<ResponseUser> selectAllByOrganizationId(String organizationId);
@@ -36,12 +36,14 @@ public interface UserRepository {
     @Select("SELECT id, organization_id, email, password, name, role, created_at, deleted_at FROM users WHERE email = #{email} AND deleted_at IS NULL")
     User selectByEmail(String email);
 
-    // TODO: make sure the organization exists.
+    @Select("SELECT password FROM users WHERE id = #{id} AND deleted_at IS NULL")
+    String selectPasswordById(String id);
+
+    // TODO: Organization should be a single api.
     @Update("""
         <script>
         UPDATE users
         <set>
-            <if test="organizationId != null">organization_id = #{organizationId},</if>
             <if test="email != null">email = #{email},</if>
             <if test="name != null">name = #{name},</if>
             <if test="role != null">role = #{role}::user_role</if>
