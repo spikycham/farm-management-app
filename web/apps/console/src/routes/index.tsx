@@ -4,9 +4,11 @@ import DashboardPage from "@/pages/dashboard/DashboardPage";
 import OrganizationPage from "@/pages/organization/OrganizationPage";
 import UserPage from "@/pages/user/UserPage";
 
+import { createBrowserRouter } from "react-router";
+import RouteGuard from "@/routes/RouteGuard";
 import Layout from "@/layout/Layout";
 import LoginPage from "@/pages/auth/LoginPage";
-import { createBrowserRouter } from "react-router";
+import NotFoundPage from "@/pages/not-found/NotFoundPage";
 
 type AppHandle = {
     nav: string;
@@ -46,12 +48,24 @@ export const appRoutes: AppRouteObject[] = [
 const routes: RouteObject[] = [
     {
         path: "/",
-        Component: Layout,
+        element: (
+            <RouteGuard to="app">
+                <Layout />
+            </RouteGuard>
+        ),
         children: appRoutes,
     },
     {
         path: "/login",
-        Component: LoginPage,
+        element: (
+            <RouteGuard to="login">
+                <LoginPage />
+            </RouteGuard>
+        ),
+    },
+    {
+        path: "*",
+        Component: NotFoundPage,
     },
 ];
 
