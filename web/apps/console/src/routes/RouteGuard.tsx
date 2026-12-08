@@ -1,5 +1,5 @@
-import useAuth from "@/hooks/useAuth";
 import type React from "react";
+import { useEffect, useState } from "react";
 import { Navigate } from "react-router";
 
 interface Props {
@@ -7,8 +7,14 @@ interface Props {
     children: React.ReactElement;
 }
 
+type AuthStatus = "pending" | "authenticated" | "unauthenticated";
+
 export default function RouteGuard(props: Props) {
-    const status = useAuth();
+    const [status, setStatus] = useState<AuthStatus>("pending");
+
+    useEffect(() => {
+        setTimeout(() => setStatus("unauthenticated"), 500);
+    }, []);
 
     if (status === "pending") {
         return <div>Authentication Checking...</div>;

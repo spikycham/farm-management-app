@@ -1,4 +1,4 @@
-export async function getAuthStatus(): Promise<boolean> {
+export async function getUserMe(): Promise<boolean> {
     try {
         const resp = await fetch("");
         const data = await resp.text();
