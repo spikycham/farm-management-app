@@ -8,7 +8,15 @@ import Layout from "@/layout/Layout";
 import LoginPage from "@/pages/auth/LoginPage";
 import { createBrowserRouter } from "react-router";
 
-export const contentRoutes: RouteObject[] = [
+type AppHandle = {
+    nav: string;
+    label: string;
+};
+type AppRouteObject = RouteObject & {
+    handle: AppHandle;
+};
+
+export const appRoutes: AppRouteObject[] = [
     {
         index: true,
         Component: DashboardPage,
@@ -39,7 +47,7 @@ const routes: RouteObject[] = [
     {
         path: "/",
         Component: Layout,
-        children: contentRoutes,
+        children: appRoutes,
     },
     {
         path: "/login",
