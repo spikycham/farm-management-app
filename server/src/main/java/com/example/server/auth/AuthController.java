@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.example.server.auth.model.dto.RequestLogin;
+import com.example.server.auth.model.dto.RequestAuthLogin;
 import com.example.server.user.model.dto.ResponseUser;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,7 +35,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ResponseUser> login(
-        @Valid @RequestBody RequestLogin body,
+        @Valid @RequestBody RequestAuthLogin body,
         HttpServletRequest req,
         HttpServletResponse res
     ) {

@@ -4,7 +4,7 @@ package com.example.server.auth;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import com.example.server.auth.model.dto.RequestLogin;
+import com.example.server.auth.model.dto.RequestAuthLogin;
 import com.example.server.user.UserRepository;
 import com.example.server.user.model.dto.ResponseUser;
 
@@ -18,7 +18,7 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public ResponseUser validateUser(RequestLogin req) {
+    public ResponseUser validateUser(RequestAuthLogin req) {
         var user = userRepo.selectByEmail(req.email());
         if (user == null) return null;
 
