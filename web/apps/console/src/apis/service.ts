@@ -9,7 +9,7 @@ interface ServiceGetOption<K extends ServiceResponseKind> {
 
 class ServiceVisitor {
     private base: URL;
-    private unauthorizedHandler: (() => void) | null = null;
+    private callbacks: Map<number, Array<() => void>> = new Map();
     constructor(base: URL) {
         this.base = base;
     }
@@ -21,15 +21,18 @@ class ServiceVisitor {
         return paramStr === "" ? "" : `?${paramStr}`;
     }
 
-    // Execute the unauthorized response handler
-    // like to navigate to /login path.
-    private validateUnauthorized(status: number) {
-        if (status !== 401 || !this.unauthorizedHandler) return;
-        this.unauthorizedHandler();
+    // Register the callback functions.
+    public registerCallback(status: number, cb: () => void) {
+        const cbArr = this.callbacks.get(status) ?? [];
+        cbArr.push(cb);
+        this.callbacks.set(status, cbArr);
     }
-
-    public handleUnauthorized(fn: () => void) {
-        this.unauthorizedHandler = fn;
+    // Run the callbacks when status achieves.
+    private executeCallback(status: number) {
+        const cbArr = this.callbacks.get(status) ?? [];
+        for (const cb of cbArr) {
+            cb();
+        }
     }
 
     async get(path: string, opts?: ServiceGetOption<"text">): Promise<string>;
@@ -45,7 +48,8 @@ class ServiceVisitor {
 
         try {
             const resp = await fetch(url);
-            this.validateUnauthorized(resp.status);
+
+            this.executeCallback(resp.status);
 
             switch (kind) {
                 case "text":
@@ -71,7 +75,8 @@ class ServiceVisitor {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
             });
-            this.validateUnauthorized(resp.status);
+
+            this.executeCallback(resp.status);
 
             const data = (await resp.json()) satisfies Res;
             return data;
@@ -92,7 +97,8 @@ class ServiceVisitor {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body),
             });
-            this.validateUnauthorized(resp.status);
+
+            this.executeCallback(resp.status);
 
             const data = (await resp.json()) satisfies Res;
             return data;
@@ -109,7 +115,8 @@ class ServiceVisitor {
                 method: "DELETE",
                 headers: { "Content-Type": "application/json" },
             });
-            this.validateUnauthorized(resp.status);
+
+            this.executeCallback(resp.status);
 
             if (resp.status === 204) return;
         } catch {
@@ -119,5 +126,8 @@ class ServiceVisitor {
 }
 
 const service = new ServiceVisitor(new URL("http://localhost:8080"));
+service.registerCallback(401, () => {
+    console.log("LOG OUT!!");
+});
 service.get("/api/user/me");
 export default service;
