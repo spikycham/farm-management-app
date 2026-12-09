@@ -4,9 +4,7 @@
     "private": true,
     "type": "module",
     "exports": {
-        ".": "./index.ts"
-    },
-    "dependencies": {
-        "@web/service": "workspace:*"
+        ".": "./index.ts",
+        "./models/*": "./models/*.ts"
     }
 }

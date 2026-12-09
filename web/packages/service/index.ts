@@ -9,7 +9,7 @@ interface ServiceGetOption<K extends ServiceResponseKind> {
 
 class ServiceVisitor {
     private base: URL;
-    private callbacks: Map<number, Array<() => void>> = new Map();
+    private callbacks: Map<number, Set<() => void>> = new Map();
     constructor(base: URL) {
         this.base = base;
     }
@@ -23,14 +23,14 @@ class ServiceVisitor {
 
     // Register the callback functions.
     public registerCallback(status: number, cb: () => void) {
-        const cbArr = this.callbacks.get(status) ?? [];
-        cbArr.push(cb);
-        this.callbacks.set(status, cbArr);
+        const set = this.callbacks.get(status) ?? new Set();
+        set.add(cb);
+        this.callbacks.set(status, set);
     }
     // Run the callbacks when status achieves.
     private executeCallback(status: number) {
-        const cbArr = this.callbacks.get(status) ?? [];
-        for (const cb of cbArr) {
+        const set = this.callbacks.get(status) ?? new Set();
+        for (const cb of set) {
             cb();
         }
     }
@@ -46,19 +46,16 @@ class ServiceVisitor {
         path += this.parseRequestParams(params);
         const url = new URL(path, this.base);
 
-        try {
-            const resp = await fetch(url);
+        const resp = await fetch(url);
+        if (!resp.ok) throw new Error(`GET ${resp.status}: ${path}`);
 
-            this.executeCallback(resp.status);
+        this.executeCallback(resp.status);
 
-            switch (kind) {
-                case "text":
-                    return resp.text();
-                case "json":
-                    return resp.json();
-            }
-        } catch {
-            throw new Error("[SERVICE] get response error: " + path);
+        switch (kind) {
+            case "text":
+                return resp.text();
+            case "json":
+                return resp.json();
         }
     }
 
@@ -69,20 +66,17 @@ class ServiceVisitor {
     ): Promise<Res> {
         const url = new URL(path, this.base);
 
-        try {
-            const resp = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
-            });
+        const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+        if (!resp.ok) throw new Error(`POST ${resp.status}: ${path}`);
 
-            this.executeCallback(resp.status);
+        this.executeCallback(resp.status);
 
-            const data = (await resp.json()) satisfies Res;
-            return data;
-        } catch {
-            throw new Error("[SERVICE] post response error: " + path);
-        }
+        const data = (await resp.json()) satisfies Res;
+        return data;
     }
 
     public async patch<Req extends object, Res extends object>(
@@ -91,37 +85,31 @@ class ServiceVisitor {
     ): Promise<Res> {
         const url = new URL(path, this.base);
 
-        try {
-            const resp = await fetch(url, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(body),
-            });
+        const resp = await fetch(url, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+        if (!resp.ok) throw new Error(`PATCH ${resp.status}: ${path}`);
 
-            this.executeCallback(resp.status);
+        this.executeCallback(resp.status);
 
-            const data = (await resp.json()) satisfies Res;
-            return data;
-        } catch {
-            throw new Error("[SERVICE] patch response error: " + path);
-        }
+        const data = (await resp.json()) satisfies Res;
+        return data;
     }
 
     public async delete(path: string) {
         const url = new URL(path, this.base);
 
-        try {
-            const resp = await fetch(url, {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-            });
+        const resp = await fetch(url, {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+        });
+        if (!resp.ok) throw new Error(`DELETE ${resp.status}: ${path}`);
 
-            this.executeCallback(resp.status);
+        this.executeCallback(resp.status);
 
-            if (resp.status === 204) return;
-        } catch {
-            throw new Error("[SERVICE] delete response error: " + path);
-        }
+        if (resp.status === 204) return;
     }
 }
 

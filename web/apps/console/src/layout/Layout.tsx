@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router";
-import styles from "./index.module.css";
 import { appRoutes } from "@/routes";
+
+import styles from "./index.module.css";
 
 export default function Layout() {
     return (
