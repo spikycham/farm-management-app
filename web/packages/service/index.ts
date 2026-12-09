@@ -126,8 +126,8 @@ class ServiceVisitor {
 }
 
 const service = new ServiceVisitor(new URL("http://localhost:8080"));
-service.registerCallback(401, () => {
-    console.log("LOG OUT!!");
-});
-service.get("/api/user/me");
+// service.registerCallback(401, () => {
+//     console.log("LOG OUT!!");
+// });
+// service.get("/api/user/me");
 export default service;

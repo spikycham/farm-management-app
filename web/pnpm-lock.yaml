@@ -122,6 +122,12 @@ importers:
         specifier: ^8.3.6
         version: 8.3.8(@types/node@24.19.4)
 
+  packages/service:
+    dependencies:
+      '@web/service':
+        specifier: workspace:*
+        version: 'link:'
+
   packages/tsconfig: {}
 
 packages:
