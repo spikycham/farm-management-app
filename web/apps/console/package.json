@@ -10,6 +10,7 @@
     "dependencies": {
         "@types/react-router": "^5.1.20",
         "@web/service": "workspace:*",
+        "lucide-react": "^1.89.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-router": "^8.5.3",
