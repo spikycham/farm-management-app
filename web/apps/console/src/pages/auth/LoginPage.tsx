@@ -12,8 +12,9 @@ export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
-    const navigate = useNavigate();
+    const [errorPrompt, setErrorPrompt] = useState("");
 
+    const navigate = useNavigate();
     const login = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -23,16 +24,20 @@ export default function LoginPage() {
 
         // TODO: validate the input and call message.
         if (!email) {
+            setErrorPrompt("please provide email");
             return;
         }
         if (!password) {
+            setErrorPrompt("please provide password");
             return;
         }
 
         try {
             const resp = await service.post<RequestAuthLogin, ResponseUser>("/api/auth/login", {
-                email,
-                password,
+                body: {
+                    email,
+                    password,
+                },
             });
             // TODO: set user store.
             console.log(resp);
@@ -69,6 +74,7 @@ export default function LoginPage() {
                     />
                 </section>
 
+                {errorPrompt.length > 0 && <div className="error_prompt">{errorPrompt}</div>}
                 <button>Log In</button>
             </form>
         </div>

@@ -8,7 +8,6 @@
         "build": "tsc -b && vite build"
     },
     "dependencies": {
-        "@types/react-router": "^5.1.20",
         "@web/service": "workspace:*",
         "lucide-react": "^1.89.0",
         "react": "^19.3.1",

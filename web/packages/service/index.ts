@@ -1,11 +1,15 @@
-type ServiceResponseKind = "text" | "json";
+type ServiceResponseKind = "empty" | "text" | "json";
 
 type RequestParams = Record<string, string | number>;
 
-interface ServiceGetOption<K extends ServiceResponseKind> {
+type ServiceGetOption<K extends ServiceResponseKind> = {
     params?: RequestParams;
     kind?: K;
-}
+};
+type ServicePostOption<B extends object, K extends ServiceResponseKind> = {
+    body?: B;
+    kind?: K;
+};
 
 class ServiceVisitor {
     private base: URL;
@@ -39,14 +43,17 @@ class ServiceVisitor {
     async get<R extends object>(path: string, opts?: ServiceGetOption<"json">): Promise<R>;
     public async get<R extends object>(
         path: string,
-        opts?: ServiceGetOption<ServiceResponseKind>,
+        opts?: ServiceGetOption<Exclude<ServiceResponseKind, "empty">>,
     ): Promise<string | R> {
-        const { kind = "text", params = {} } = opts ?? {};
+        const { kind = "json", params = {} } = opts ?? {};
 
         path += this.parseRequestParams(params);
         const url = new URL(path, this.base);
 
-        const resp = await fetch(url);
+        const resp = await fetch(url, {
+            method: "GET",
+            credentials: "include",
+        });
         if (!resp.ok) throw new Error(`GET ${resp.status}: ${path}`);
 
         this.executeCallback(resp.status);
@@ -60,23 +67,44 @@ class ServiceVisitor {
     }
 
     // PERF: not sure if these 3 methods need overload for text response.
+    public async post<Req extends object>(
+        path: string,
+        opts?: ServicePostOption<Req, "empty">,
+    ): Promise<void>;
+    public async post<Req extends object>(
+        path: string,
+        opts?: ServicePostOption<Req, "text">,
+    ): Promise<string>;
     public async post<Req extends object, Res extends object>(
         path: string,
-        body: Req,
-    ): Promise<Res> {
+        opts?: ServicePostOption<Req, "json">,
+    ): Promise<Res>;
+    public async post<Req extends object, Res extends object>(
+        path: string,
+        opts?: ServicePostOption<Req, ServiceResponseKind>,
+    ): Promise<Res | string | void> {
+        const { body, kind = "json" } = opts ?? {};
+
         const url = new URL(path, this.base);
 
         const resp = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
+            body: body && JSON.stringify(body),
+            credentials: "include",
         });
         if (!resp.ok) throw new Error(`POST ${resp.status}: ${path}`);
 
         this.executeCallback(resp.status);
 
-        const data = (await resp.json()) satisfies Res;
-        return data;
+        switch (kind) {
+            case "empty":
+                return;
+            case "text":
+                return await resp.text();
+            case "json":
+                return (await resp.json()) as Res;
+        }
     }
 
     public async patch<Req extends object, Res extends object>(
@@ -89,12 +117,13 @@ class ServiceVisitor {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
+            credentials: "include",
         });
         if (!resp.ok) throw new Error(`PATCH ${resp.status}: ${path}`);
 
         this.executeCallback(resp.status);
 
-        const data = (await resp.json()) satisfies Res;
+        const data = (await resp.json()) as Res;
         return data;
     }
 
@@ -104,6 +133,7 @@ class ServiceVisitor {
         const resp = await fetch(url, {
             method: "DELETE",
             headers: { "Content-Type": "application/json" },
+            credentials: "include",
         });
         if (!resp.ok) throw new Error(`DELETE ${resp.status}: ${path}`);
 
