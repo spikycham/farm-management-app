@@ -11,6 +11,7 @@ type ServicePostOption<B extends object, K extends ServiceResponseKind> = {
     kind?: K;
 };
 
+// Throws HTTP status when response is error.
 class ServiceVisitor {
     private base: URL;
     private callbacks: Map<number, Set<() => void>> = new Map();
@@ -54,7 +55,7 @@ class ServiceVisitor {
             method: "GET",
             credentials: "include",
         });
-        if (!resp.ok) throw new Error(`GET ${resp.status}: ${path}`);
+        if (!resp.ok) throw resp.status;
 
         this.executeCallback(resp.status);
 
@@ -93,7 +94,7 @@ class ServiceVisitor {
             body: body && JSON.stringify(body),
             credentials: "include",
         });
-        if (!resp.ok) throw new Error(`POST ${resp.status}: ${path}`);
+        if (!resp.ok) throw resp.status;
 
         this.executeCallback(resp.status);
 
@@ -119,7 +120,7 @@ class ServiceVisitor {
             body: JSON.stringify(body),
             credentials: "include",
         });
-        if (!resp.ok) throw new Error(`PATCH ${resp.status}: ${path}`);
+        if (!resp.ok) throw resp.status;
 
         this.executeCallback(resp.status);
 
@@ -135,7 +136,7 @@ class ServiceVisitor {
             headers: { "Content-Type": "application/json" },
             credentials: "include",
         });
-        if (!resp.ok) throw new Error(`DELETE ${resp.status}: ${path}`);
+        if (!resp.ok) throw resp.status;
 
         this.executeCallback(resp.status);
 

@@ -2,19 +2,47 @@ import type { RequestAuthLogin } from "@web/service/dtos/auth";
 import type { ResponseUser } from "@web/service/dtos/user";
 
 import { useState } from "react";
-import { useNavigate } from "react-router";
 
 import service from "@web/service";
 
 import styles from "./index.module.css";
 
+type InputKind = "email" | "password";
+
+const ERROR_PROMPTS = {
+    NO_EMAIL: "PLEASE PROVIDE EMAIL",
+    NO_PASSWORD: "PLEASE PROVIDE PASSWORD",
+    WRONG_PASSWORD: "WRONG PASSWORD",
+    INTERNAL_ERROR: "INTERNAL ERROR",
+    // PERF: maybe we should distinguish the disconnected
+    // and the connection refused?
+    NETWORK_ERROR: "NETWORK ERROR",
+};
+
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const [errorPrompt, setErrorPrompt] = useState("");
 
-    const navigate = useNavigate();
+    const handleInput = (kind: InputKind, e: React.ChangeEvent<HTMLInputElement>) => {
+        setErrorPrompt("");
+
+        const value = e.target.value;
+        switch (kind) {
+            case "email":
+                setEmail(value);
+                return;
+            case "password":
+                setPassword(value);
+                return;
+        }
+    };
+
+    // TODO: count the login times, only allow the user
+    // to login for 3 times within 5 minutes.
+
+    // Login is used for change authentication store only.
+    // And the authentication store is the sole data source.
     const login = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -22,13 +50,12 @@ export default function LoginPage() {
         const email = formdata.get("email") as string;
         const password = formdata.get("password") as string;
 
-        // TODO: validate the input and call message.
         if (!email) {
-            setErrorPrompt("please provide email");
+            setErrorPrompt(ERROR_PROMPTS.NO_EMAIL);
             return;
         }
         if (!password) {
-            setErrorPrompt("please provide password");
+            setErrorPrompt(ERROR_PROMPTS.NO_PASSWORD);
             return;
         }
 
@@ -39,12 +66,20 @@ export default function LoginPage() {
                     password,
                 },
             });
-            // TODO: set user store.
+            // TODO: set auth store.
             console.log(resp);
-
-            navigate("/");
         } catch (e) {
-            console.log(e);
+            switch (e) {
+                case 401:
+                    setErrorPrompt(ERROR_PROMPTS.WRONG_PASSWORD);
+                    return;
+                case 500:
+                    setErrorPrompt(ERROR_PROMPTS.INTERNAL_ERROR);
+                    return;
+                default:
+                    setErrorPrompt(ERROR_PROMPTS.NETWORK_ERROR);
+                    return;
+            }
         }
     };
 
@@ -60,7 +95,7 @@ export default function LoginPage() {
                         name="email"
                         type="text"
                         value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        onChange={(e) => handleInput("email", e)}
                     />
                 </section>
                 <section>
@@ -70,11 +105,13 @@ export default function LoginPage() {
                         name="password"
                         type="password"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => handleInput("password", e)}
                     />
                 </section>
 
-                {errorPrompt.length > 0 && <div className="error_prompt">{errorPrompt}</div>}
+                {errorPrompt.length > 0 && (
+                    <div className={styles["error_prompt"]}>{errorPrompt}</div>
+                )}
                 <button>Log In</button>
             </form>
         </div>
