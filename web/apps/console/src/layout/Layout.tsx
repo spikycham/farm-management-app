@@ -26,7 +26,8 @@ export default function Layout() {
                                 kind: "empty",
                             })
                             .then(() => navigate("/login"));
-                    }}>
+                    }}
+                >
                     Log Out
                 </button>
             </section>

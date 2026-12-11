@@ -1,0 +1,39 @@
+import type { User } from "@web/service/models/user";
+
+import { useUserStore } from "@/stores/auth";
+import service from "@web/service";
+
+import { redirect } from "react-router";
+
+export async function checkAuth() {
+    const { setUser, clearUser } = useUserStore.getState();
+
+    try {
+        const resp = await service.get<User>("/api/user/me");
+        setUser(resp);
+    } catch (e) {
+        if (e === 401) {
+            clearUser();
+            throw redirect("/login");
+        }
+    }
+}
+
+export async function checkGuest() {
+    const { user, setUser, clearUser } = useUserStore.getState();
+
+    if (user) {
+        throw redirect("/");
+    }
+
+    let resp: User;
+    try {
+        resp = await service.get<User>("/api/user/me");
+    } catch {
+        clearUser();
+        return;
+    }
+
+    if (resp) setUser(resp);
+    throw redirect("/");
+}

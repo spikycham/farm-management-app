@@ -5,10 +5,10 @@ import OrganizationPage from "@/pages/organization/OrganizationPage";
 import UserPage from "@/pages/user/UserPage";
 
 import { createBrowserRouter } from "react-router";
-import RouteGuard from "@/routes/RouteGuard";
 import Layout from "@/layout/Layout";
 import LoginPage from "@/pages/auth/LoginPage";
 import NotFoundPage from "@/pages/not-found/NotFoundPage";
+import { checkAuth, checkGuest } from "./loaders";
 
 type AppHandle = {
     nav: string;
@@ -48,20 +48,14 @@ export const appRoutes: AppRouteObject[] = [
 const routes: RouteObject[] = [
     {
         path: "/",
-        element: (
-            <RouteGuard to="app">
-                <Layout />
-            </RouteGuard>
-        ),
+        Component: Layout,
         children: appRoutes,
+        loader: checkAuth,
     },
     {
         path: "/login",
-        element: (
-            <RouteGuard to="login">
-                <LoginPage />
-            </RouteGuard>
-        ),
+        Component: LoginPage,
+        loader: checkGuest,
     },
     {
         path: "*",

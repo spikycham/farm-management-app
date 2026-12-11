@@ -6,6 +6,8 @@ import { useState } from "react";
 import service from "@web/service";
 
 import styles from "./index.module.css";
+import { useNavigate } from "react-router";
+import { useUserStore } from "@/stores/auth";
 
 type InputKind = "email" | "password";
 
@@ -41,8 +43,11 @@ export default function LoginPage() {
     // TODO: count the login times, only allow the user
     // to login for 3 times within 5 minutes.
 
-    // Login is used for change authentication store only.
-    // And the authentication store is the sole data source.
+    // Set the user store with login request.
+    // And the user store would be used for checking
+    // the auth when changing the route paht.
+    const { setUser } = useUserStore();
+    const navigate = useNavigate();
     const login = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
 
@@ -66,8 +71,9 @@ export default function LoginPage() {
                     password,
                 },
             });
-            // TODO: set auth store.
-            console.log(resp);
+
+            setUser(resp);
+            navigate("/");
         } catch (e) {
             switch (e) {
                 case 401:
@@ -112,7 +118,7 @@ export default function LoginPage() {
                 {errorPrompt.length > 0 && (
                     <div className={styles["error_prompt"]}>{errorPrompt}</div>
                 )}
-                <button>Log In</button>
+                <button type="submit">Log In</button>
             </form>
         </div>
     );
