@@ -127,12 +127,6 @@ importers:
 
   packages/service: {}
 
-  packages/stores:
-    dependencies:
-      zustand:
-        specifier: ^5.1.0
-        version: 5.1.0(@types/react@19.3.2)(react@19.3.1)
-
   packages/tsconfig: {}
 
 packages:

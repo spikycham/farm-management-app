@@ -4,7 +4,7 @@ import DashboardPage from "@/pages/dashboard/DashboardPage";
 import OrganizationPage from "@/pages/organization/OrganizationPage";
 import UserPage from "@/pages/user/UserPage";
 
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Outlet } from "react-router";
 import Layout from "@/layout/Layout";
 import LoginPage from "@/pages/auth/LoginPage";
 import NotFoundPage from "@/pages/not-found/NotFoundPage";
@@ -63,4 +63,15 @@ const routes: RouteObject[] = [
     },
 ];
 
-export const router = createBrowserRouter(routes);
+// This project is lightweight until now,
+// so the hydration time is short.
+// Thus we setup the `HydrateFallback` to an empty element
+// to avoiding the flash screen.
+export const router = createBrowserRouter([
+    {
+        path: "/",
+        element: <Outlet />,
+        HydrateFallback: () => <></>,
+        children: routes,
+    },
+]);
