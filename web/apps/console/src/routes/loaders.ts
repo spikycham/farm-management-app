@@ -12,7 +12,8 @@ export async function checkAuth() {
         const resp = await service.get<User>("/api/user/me");
         setUser(resp);
     } catch (e) {
-        if (e === 401) {
+        const needRedirect = e instanceof TypeError || e === 401;
+        if (needRedirect) {
             clearUser();
             throw redirect("/login");
         }
